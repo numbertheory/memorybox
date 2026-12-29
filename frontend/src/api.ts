@@ -1,4 +1,4 @@
-import type { PaginatedPhotos, Photo, SearchScope, TagCount } from './types';
+import type { AppSettings, PaginatedPhotos, Photo, SearchScope, TagCount } from './types';
 import { PAGE_SIZE } from './types';
 
 async function readErrorMessage(res: Response): Promise<string> {
@@ -91,6 +91,26 @@ export async function listTags(q = '', limit = 50): Promise<TagCount[]> {
   }
   const data = (await res.json()) as { items: TagCount[] };
   return data.items ?? [];
+}
+
+export async function getSettings(): Promise<AppSettings> {
+  const res = await fetch('/api/settings');
+  if (!res.ok) {
+    throw new Error(await readErrorMessage(res));
+  }
+  return res.json();
+}
+
+export async function updateSettings(patch: Partial<AppSettings>): Promise<AppSettings> {
+  const res = await fetch('/api/settings', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  });
+  if (!res.ok) {
+    throw new Error(await readErrorMessage(res));
+  }
+  return res.json();
 }
 
 export function uploadSinglePhoto(

@@ -11,6 +11,7 @@ import {
 } from '../types';
 import { Pagination } from '../components/Pagination';
 import { Lightbox } from '../components/Lightbox';
+import { useSettings } from '../context/SettingsContext';
 
 const SCOPES: Array<{ value: SearchScope; label: string }> = [
   { value: 'all', label: 'All' },
@@ -31,10 +32,15 @@ export function SearchPage() {
   const urlTags = searchParams.getAll('tag').filter(Boolean);
   const urlPage = Math.max(1, Number.parseInt(searchParams.get('page') ?? '1', 10) || 1);
 
+  const { settings } = useSettings();
   const [draftQuery, setDraftQuery] = useState(urlQuery);
   const [draftScope, setDraftScope] = useState<SearchScope>(urlScope);
   const [tagDraft, setTagDraft] = useState('');
-  const [fullWidth, setFullWidth] = useState(false);
+  const [fullWidth, setFullWidth] = useState(settings.search_layout === 'full');
+
+  useEffect(() => {
+    setFullWidth(settings.search_layout === 'full');
+  }, [settings.search_layout]);
 
   const [data, setData] = useState<PaginatedPhotos | null>(null);
   const [loading, setLoading] = useState(true);

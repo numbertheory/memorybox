@@ -12,6 +12,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -25,11 +26,15 @@ import (
 
 type fakeRepo struct {
 	photos            map[string]*model.Photo
+	settings          model.Settings
 	collisionsToForce int
 }
 
 func newFakeRepo() *fakeRepo {
-	return &fakeRepo{photos: make(map[string]*model.Photo)}
+	return &fakeRepo{
+		photos:   make(map[string]*model.Photo),
+		settings: model.DefaultSettings(),
+	}
 }
 
 func (f *fakeRepo) Create(_ context.Context, p *model.Photo) error {
@@ -120,6 +125,32 @@ func (f *fakeRepo) DeleteByUID(_ context.Context, uid string) (*model.Photo, err
 
 func (f *fakeRepo) ListTags(_ context.Context, _ string, _ int) ([]model.TagCount, error) {
 	return []model.TagCount{}, nil
+}
+
+func (f *fakeRepo) GetSettings(_ context.Context) (model.Settings, error) {
+	return f.settings, nil
+}
+
+func (f *fakeRepo) UpdateSettings(_ context.Context, updates map[string]string) (model.Settings, error) {
+	for k, v := range updates {
+		switch k {
+		case "theme":
+			f.settings.Theme = v
+		case "preferred_light_theme":
+			f.settings.PreferredLightTheme = v
+		case "preferred_dark_theme":
+			f.settings.PreferredDarkTheme = v
+		case "search_layout":
+			f.settings.SearchLayout = v
+		case "show_filenames":
+			f.settings.ShowFilenames, _ = strconv.ParseBool(v)
+		case "confirm_delete":
+			f.settings.ConfirmDelete, _ = strconv.ParseBool(v)
+		case "reduced_motion":
+			f.settings.ReducedMotion, _ = strconv.ParseBool(v)
+		}
+	}
+	return f.settings, nil
 }
 
 func makeTestPNG(w, h int) []byte {
@@ -338,5 +369,52 @@ func TestUIDCollisionPreservesExistingFile(t *testing.T) {
 	}
 	if !bytes.Equal(readImage(second.UID), secondBytes) {
 		t.Fatalf("second photo bytes do not match upload")
+	}
+}
+
+func TestSettingsAPI(t *testing.T) {
+	store, err := storage.NewDiskStorage(t.TempDir())
+	if err != nil {
+		t.Fatalf("new storage: %v", err)
+	}
+	fr := newFakeRepo()
+	ts := NewServer(fr, store, 50, "*", nil).Routes()
+
+	getReq := httptest.NewRequest(http.MethodGet, "/api/settings", nil)
+	getRec := httptest.NewRecorder()
+	ts.ServeHTTP(getRec, getReq)
+	if getRec.Code != http.StatusOK {
+		t.Fatalf("expected 200 GET /api/settings, got %d", getRec.Code)
+	}
+
+	// Custom fork theme IDs should be accepted.
+	patchBody, _ := json.Marshal(map[string]any{
+		"theme":          "my-custom-fork-theme",
+		"search_layout":  "full",
+		"show_filenames": false,
+		"reduced_motion": true,
+	})
+	patchReq := httptest.NewRequest(http.MethodPatch, "/api/settings", bytes.NewReader(patchBody))
+	patchRec := httptest.NewRecorder()
+	ts.ServeHTTP(patchRec, patchReq)
+	if patchRec.Code != http.StatusOK {
+		t.Fatalf("expected 200 PATCH /api/settings, got %d: %s", patchRec.Code, patchRec.Body.String())
+	}
+
+	var updated model.Settings
+	if err := json.Unmarshal(patchRec.Body.Bytes(), &updated); err != nil {
+		t.Fatalf("decode settings: %v", err)
+	}
+	if updated.Theme != "my-custom-fork-theme" || updated.SearchLayout != "full" || updated.ShowFilenames || !updated.ReducedMotion {
+		t.Fatalf("unexpected updated settings: %+v", updated)
+	}
+
+	// Invalid theme ID and invalid search layout should fail with 400.
+	badBody, _ := json.Marshal(map[string]any{"theme": "../bad theme!"})
+	badReq := httptest.NewRequest(http.MethodPatch, "/api/settings", bytes.NewReader(badBody))
+	badRec := httptest.NewRecorder()
+	ts.ServeHTTP(badRec, badReq)
+	if badRec.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for invalid theme id, got %d", badRec.Code)
 	}
 }

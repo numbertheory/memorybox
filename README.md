@@ -8,7 +8,8 @@ A lightweight, self-hosted picture manager for your homelab built with a **Go** 
 - **Dedicated uploader (`/upload`)** — Drag-and-drop or multi-file upload with live progress and optional title, description, and tags.
 - **Full-resolution photo page (`/photos/<short-uid>/show`)** — Displays the original full-resolution image with a 1:1 lightbox viewer, editable title (max 250 chars), description (max 2000 chars), tags (max 25 per photo), file metadata, download, and delete.
 - **Full-resolution search (`/search`)** — Search across tags, title, and description (or narrow by field / exact tag filters), displaying full-resolution photos paginated by 25 results per page with a gallery / full-width toggle.
-- **Light & dark mode** — Automatically matches your system theme and persists your preference.
+- **Light & dark mode + 12 themes (`/settings`)** — Choose from classic and creative themes (Daylight, Obsidian, Nord, Solarized Light, Mocha, Dracula, Red Darkroom, Matcha Paper, Cyanotype, Golden Hour, Polaroid Cream, Bioluminescence) plus persistent display preferences saved to PostgreSQL.
+- **Easy custom themes** — Drop a single `.ts` file into [`frontend/src/themes/presets/`](frontend/src/themes/presets/) and MemoryBox auto-discovers it on build (see [`frontend/src/themes/README.md`](frontend/src/themes/README.md)).
 - **Simple upload API** — Designed for easy homelab scripting and automation (no authentication required).
 
 ## Quick Start (Docker Compose)
@@ -64,6 +65,8 @@ curl -X POST http://localhost:3030/api/photos \
 | `GET` | `/api/photos/{uid}/image` | Serve full-resolution original image (`?download=1` to download) |
 | `GET` | `/api/photos/{uid}/thumb` | Serve thumbnail image |
 | `GET` | `/api/tags?q=&limit=50` | List tags with usage counts |
+| `GET` | `/api/settings` | Get saved app settings & active theme |
+| `PATCH` / `PUT` | `/api/settings` | Save theme and display preferences |
 
 ## Local Development
 

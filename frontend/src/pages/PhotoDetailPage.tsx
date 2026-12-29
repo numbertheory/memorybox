@@ -18,10 +18,12 @@ import {
 import { TagEditor } from '../components/TagEditor';
 import { Lightbox } from '../components/Lightbox';
 import { Toast } from '../components/Toast';
+import { useSettings } from '../context/SettingsContext';
 
 export function PhotoDetailPage() {
   const { uid } = useParams<{ uid: string }>();
   const navigate = useNavigate();
+  const { settings } = useSettings();
 
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [loading, setLoading] = useState(true);
@@ -322,10 +324,17 @@ export function PhotoDetailPage() {
             <button
               type="button"
               className="btn btn-danger btn-sm"
-              onClick={() => setConfirmDelete(true)}
+              onClick={() => {
+                if (settings.confirm_delete) {
+                  setConfirmDelete(true);
+                } else {
+                  void handleDelete();
+                }
+              }}
+              disabled={deleting}
             >
               <Trash2 size={15} />
-              <span>Delete Photo</span>
+              <span>{deleting ? 'Deleting…' : 'Delete Photo'}</span>
             </button>
           ) : (
             <div className="delete-confirm">

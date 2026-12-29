@@ -36,3 +36,13 @@ export interface TagCount {
 }
 
 export type SearchScope = 'all' | 'title' | 'description' | 'tags';
+
+export interface AppSettings {
+  theme: string;
+  preferred_light_theme: string;
+  preferred_dark_theme: string;
+  search_layout: 'grid' | 'full';
+  show_filenames: boolean;
+  confirm_delete: boolean;
+  reduced_motion: boolean;
+}

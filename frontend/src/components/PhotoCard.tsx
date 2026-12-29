@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import type { Photo } from '../types';
 import { formatDate } from '../api';
+import { useSettings } from '../context/SettingsContext';
 
 export function PhotoCard({ photo }: { photo: Photo }) {
-  const displayTitle = photo.title || photo.original_filename;
+  const { settings } = useSettings();
+  const displayTitle = photo.title || (settings.show_filenames ? photo.original_filename : 'Untitled');
 
   return (
     <Link to={photo.show_url} className="photo-card">

@@ -7,14 +7,31 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('memorybox-theme');
-          var theme =
-            saved === 'light' || saved === 'dark'
-              ? saved
+          var savedMode = localStorage.getItem('memorybox-theme');
+          var mode =
+            savedMode === 'light' || savedMode === 'dark'
+              ? savedMode
               : window.matchMedia('(prefers-color-scheme: dark)').matches
                 ? 'dark'
                 : 'light';
-          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.setAttribute('data-theme', mode);
+
+          var savedId = localStorage.getItem('memorybox-theme-id');
+          if (savedId) {
+            document.documentElement.setAttribute('data-theme-id', savedId);
+          }
+
+          var rawVars = localStorage.getItem('memorybox-theme-vars');
+          if (rawVars) {
+            var vars = JSON.parse(rawVars);
+            if (vars && typeof vars === 'object') {
+              for (var k in vars) {
+                if (Object.prototype.hasOwnProperty.call(vars, k)) {
+                  document.documentElement.style.setProperty(k, vars[k]);
+                }
+              }
+            }
+          }
         } catch (e) {}
       })();
     </script>

@@ -1,9 +1,9 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { Images, Moon, Search, Sun, Upload } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
+import { Images, Moon, Search, Settings, Sun, Upload } from 'lucide-react';
+import { useSettings } from '../context/SettingsContext';
 
 export function Layout() {
-  const { theme, toggleTheme } = useTheme();
+  const { activeTheme, toggleLightDark } = useSettings();
 
   return (
     <div className="app-shell">
@@ -29,14 +29,18 @@ export function Layout() {
               <Upload size={16} />
               <span>Upload</span>
             </NavLink>
+            <NavLink to="/settings" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+              <Settings size={16} />
+              <span>Settings</span>
+            </NavLink>
             <button
               type="button"
               className="theme-toggle"
-              onClick={toggleTheme}
-              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-              title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              onClick={() => void toggleLightDark()}
+              aria-label={`Switch to ${activeTheme.mode === 'light' ? 'dark' : 'light'} mode`}
+              title={`Switch to ${activeTheme.mode === 'light' ? 'dark' : 'light'} theme (current: ${activeTheme.name})`}
             >
-              {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+              {activeTheme.mode === 'light' ? <Moon size={16} /> : <Sun size={16} />}
             </button>
           </nav>
         </div>

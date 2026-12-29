@@ -21,6 +21,8 @@ type PhotoStore interface {
 	UpdateMetadata(ctx context.Context, uid string, title *string, description *string, tags *[]string) (*model.Photo, error)
 	DeleteByUID(ctx context.Context, uid string) (*model.Photo, error)
 	ListTags(ctx context.Context, query string, limit int) ([]model.TagCount, error)
+	GetSettings(ctx context.Context) (model.Settings, error)
+	UpdateSettings(ctx context.Context, updates map[string]string) (model.Settings, error)
 }
 
 type Server struct {
@@ -55,6 +57,9 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /api/photos/{uid}/image", s.handleServeImage)
 	mux.HandleFunc("GET /api/photos/{uid}/thumb", s.handleServeThumb)
 	mux.HandleFunc("GET /api/tags", s.handleListTags)
+	mux.HandleFunc("GET /api/settings", s.handleGetSettings)
+	mux.HandleFunc("PATCH /api/settings", s.handleUpdateSettings)
+	mux.HandleFunc("PUT /api/settings", s.handleUpdateSettings)
 
 	return s.withMiddleware(mux)
 }
