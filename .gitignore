@@ -1,0 +1,22 @@
+# Go
+backend/memorybox
+backend/bin/
+*.test
+*.out
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Local env & data
+.env
+data/
+tmp/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
