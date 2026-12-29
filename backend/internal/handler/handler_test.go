@@ -418,3 +418,40 @@ func TestSettingsAPI(t *testing.T) {
 		t.Fatalf("expected 400 for invalid theme id, got %d", badRec.Code)
 	}
 }
+
+func TestMaxFilesPerUploadLimit(t *testing.T) {
+	store, err := storage.NewDiskStorage(t.TempDir())
+	if err != nil {
+		t.Fatalf("new storage: %v", err)
+	}
+	fr := newFakeRepo()
+	ts := NewServer(fr, store, 50, "*", nil).Routes()
+	tinyPNG := makeTestPNG(8, 8)
+
+	uploadBatch := func(count int) *httptest.ResponseRecorder {
+		var body bytes.Buffer
+		mw := multipart.NewWriter(&body)
+		for i := 0; i < count; i++ {
+			fw, err := mw.CreateFormFile("files", fmt.Sprintf("img_%02d.png", i))
+			if err != nil {
+				t.Fatalf("create form file: %v", err)
+			}
+			_, _ = fw.Write(tinyPNG)
+		}
+		_ = mw.Close()
+
+		req := httptest.NewRequest(http.MethodPost, "/api/photos", &body)
+		req.Header.Set("Content-Type", mw.FormDataContentType())
+		rec := httptest.NewRecorder()
+		ts.ServeHTTP(rec, req)
+		return rec
+	}
+
+	if rec := uploadBatch(model.MaxFilesPerUpload + 1); rec.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for %d files, got %d: %s", model.MaxFilesPerUpload+1, rec.Code, rec.Body.String())
+	}
+
+	if rec := uploadBatch(model.MaxFilesPerUpload); rec.Code != http.StatusCreated {
+		t.Fatalf("expected 201 for %d files, got %d: %s", model.MaxFilesPerUpload, rec.Code, rec.Body.String())
+	}
+}

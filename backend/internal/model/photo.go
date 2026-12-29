@@ -14,6 +14,7 @@ const (
 	MaxDescriptionLength = 2000
 	MaxTagsPerPhoto      = 25
 	MaxTagLength         = 64
+	MaxFilesPerUpload    = 64
 	DefaultPageSize      = 25
 	MaxPageSize          = 100
 	ShortUIDLength       = 10

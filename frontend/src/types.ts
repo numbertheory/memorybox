@@ -2,6 +2,7 @@ export const MAX_TITLE_LENGTH = 250;
 export const MAX_DESCRIPTION_LENGTH = 2000;
 export const MAX_TAGS_PER_PHOTO = 25;
 export const MAX_TAG_LENGTH = 64;
+export const MAX_FILES_PER_UPLOAD = 64;
 export const PAGE_SIZE = 25;
 
 export interface Photo {

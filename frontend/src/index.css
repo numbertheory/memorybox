@@ -369,6 +369,43 @@ img {
   line-height: 1.5;
 }
 
+.title-sequence-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.15rem;
+}
+
+.sequence-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+  width: fit-content;
+}
+
+.sequence-checkbox input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.sequence-options {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.sequence-preview {
+  font-size: 0.8rem;
+  color: var(--text-subtle);
+}
+
 /* Tags */
 .tag-editor {
   background: var(--surface);

@@ -17,7 +17,7 @@ MemoryBox is a lightweight, self-hosted picture manager built for a homelab. It 
 All API routes live under `/api/` (proxied by Nginx from the frontend port):
 
 - `GET /api/health` — checks Postgres connectivity
-- `POST /api/photos` — multipart upload (`file` or `files`, optional `title`, `description`, `tags`)
+- `POST /api/photos` — multipart upload (`file` or `files`, max **64** files per request, optional `title`, `description`, `tags`)
 - `GET /api/photos?page=1&limit=25` — recent photos (paginated)
 - `GET /api/photos/search?q=&scope=all&tag=&page=1&limit=25` — trigram-indexed search
 - `GET /api/photos/{uid}` — metadata for one photo
@@ -70,7 +70,7 @@ Follow these rules whenever changing the database, storage, or Docker setup:
   - Public URL short UIDs (`10` chars `[a-z0-9]`) are **decoupled** from on-disk filenames (128-bit random hex keys in `internal/storage/storage.go`).
   - Keep atomic no-overwrite creation (`os.Link` for originals, `O_CREATE|O_EXCL` for thumbnails) so rare UID collisions can never overwrite an existing photo's file.
 - **Validation & API changes**:
-  - Always enforce limits (`title` ≤ 250, `description` ≤ 2000, `tags` ≤ 25, upload size, allowed image MIME sniffing) on the **Go backend**, not just the frontend.
+  - Always enforce limits (`title` ≤ 250, `description` ≤ 2000, `tags` ≤ 25, files per upload ≤ 64, upload size, allowed image MIME sniffing) on the **Go backend**, not just the frontend.
   - Keep API endpoints under `/api/` so Nginx proxies them cleanly without extra config.
 
 ## Verification Checklist

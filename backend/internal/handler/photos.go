@@ -33,7 +33,7 @@ func (s *Server) handleUploadPhoto(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseMultipartForm(16 << 20); err != nil {
 		var maxErr *http.MaxBytesError
 		if errors.As(err, &maxErr) {
-			writeError(w, http.StatusRequestEntityTooLarge, fmt.Sprintf("upload exceeds maximum allowed size of %d MB", s.maxUploadMB))
+			writeError(w, http.StatusRequestEntityTooLarge, fmt.Sprintf("upload request exceeds maximum total size of %d MB", maxBodyBytes/(1024*1024)))
 			return
 		}
 		writeError(w, http.StatusBadRequest, "invalid multipart form upload")
@@ -70,6 +70,10 @@ func (s *Server) handleUploadPhoto(w http.ResponseWriter, r *http.Request) {
 	}
 	if len(fileHeaders) == 0 {
 		writeError(w, http.StatusBadRequest, "no image file provided (use form field 'file' or 'files')")
+		return
+	}
+	if len(fileHeaders) > model.MaxFilesPerUpload {
+		writeError(w, http.StatusBadRequest, fmt.Sprintf("you can upload at most %d files at once", model.MaxFilesPerUpload))
 		return
 	}
 
