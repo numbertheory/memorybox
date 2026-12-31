@@ -48,6 +48,7 @@ func (s *Server) Routes() http.Handler {
 
 	mux.HandleFunc("GET /api/health", s.handleHealth)
 	mux.HandleFunc("POST /api/photos", s.handleUploadPhoto)
+	mux.HandleFunc("POST /api/photos/upload", s.handleFlexibleUpload)
 	mux.HandleFunc("GET /api/photos", s.handleListPhotos)
 	mux.HandleFunc("GET /api/photos/search", s.handleSearchPhotos)
 	mux.HandleFunc("GET /api/photos/{uid}", s.handleGetPhoto)
@@ -72,7 +73,7 @@ func (s *Server) withMiddleware(next http.Handler) http.Handler {
 		if s.corsOrigin != "" {
 			w.Header().Set("Access-Control-Allow-Origin", s.corsOrigin)
 			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
-			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Accept")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Accept, X-Filename")
 		}
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)

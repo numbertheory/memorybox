@@ -57,6 +57,7 @@ curl -X POST http://localhost:3030/api/photos \
 | --- | --- | --- |
 | `GET` | `/api/health` | Health check (pings Postgres) |
 | `POST` | `/api/photos` | Multipart upload (`file` or `files`, max 64 per request, optional `title`, `description`, `tags`) |
+| `POST` | `/api/photos/upload` | Flexible / iOS Shortcut upload (multipart with any field name such as `Converted Image`, or raw binary body with optional query params `title`, `description`, `tags`, `filename`) |
 | `GET` | `/api/photos?page=1&limit=25` | List recent photos (paginated) |
 | `GET` | `/api/photos/search?q=&scope=all&tag=&page=1&limit=25` | Search by title, description, and/or tags |
 | `GET` | `/api/photos/{uid}` | Get photo metadata |

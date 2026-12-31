@@ -18,6 +18,7 @@ All API routes live under `/api/` (proxied by Nginx from the frontend port):
 
 - `GET /api/health` — checks Postgres connectivity
 - `POST /api/photos` — multipart upload (`file` or `files`, max **64** files per request, optional `title`, `description`, `tags`)
+- `POST /api/photos/upload` — flexible / iOS Shortcut upload (accepts `multipart/form-data` with **any** file field name such as `Converted Image`, or raw binary image body with optional metadata in query params / `X-Filename` header; leaves `POST /api/photos` unchanged)
 - `GET /api/photos?page=1&limit=25` — recent photos (paginated)
 - `GET /api/photos/search?q=&scope=all&tag=&page=1&limit=25` — trigram-indexed search
 - `GET /api/photos/{uid}` — metadata for one photo
